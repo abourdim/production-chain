@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Production Chain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="midnight"] {
+      --bg:#0e1117;--surface:#161b22;--card:#1c2129;
+      --border:rgba(255,255,255,.08);--border-hi:rgba(255,255,255,.14);
+      --accent:#58a6ff;--accent-dim:rgba(88,166,255,.12);
+      --green:#3fb950;--green-dim:rgba(63,185,80,.12);
+      --amber:#d29922;--amber-dim:rgba(210,153,34,.12);
+      --red:#f85149;--red-dim:rgba(248,81,73,.10);
+      --text:#e6edf3;--text-2:#b1bac4;--text-3:#7d8590;
+      --noise-opacity:.35;--tab-bg:rgba(14,17,23,.92);
+      --hover-row:rgba(255,255,255,.015);
+      --font-display:'Outfit',sans-serif;
+      --font-body:'DM Sans',sans-serif;
+      --font-mono:'JetBrains Mono',monospace;
+    }
+    [data-theme="daylight"] {
+      --bg:#ffffff;--surface:#f6f8fa;--card:#ffffff;
+      --border:rgba(0,0,0,.08);--border-hi:rgba(0,0,0,.16);
+      --accent:#0969da;--accent-dim:rgba(9,105,218,.08);
+      --green:#1a7f37;--green-dim:rgba(26,127,55,.08);
+      --amber:#9a6700;--amber-dim:rgba(154,103,0,.08);
+      --red:#cf222e;--red-dim:rgba(207,34,46,.06);
+      --text:#1f2328;--text-2:#656d76;--text-3:#8b949e;
+      --noise-opacity:0;--tab-bg:rgba(255,255,255,.92);
+      --hover-row:rgba(0,0,0,.02);
+    }
+    [data-theme="solarized"] {
+      --bg:#002b36;--surface:#073642;--card:#073642;
+      --border:rgba(131,148,150,.15);--border-hi:rgba(131,148,150,.25);
+      --accent:#268bd2;--accent-dim:rgba(38,139,210,.12);
+      --green:#859900;--green-dim:rgba(133,153,0,.12);
+      --amber:#b58900;--amber-dim:rgba(181,137,0,.12);
+      --red:#dc322f;--red-dim:rgba(220,50,47,.10);
+      --text:#fdf6e3;--text-2:#93a1a1;--text-3:#657b83;
+      --noise-opacity:.2;--tab-bg:rgba(0,43,54,.92);
+      --hover-row:rgba(131,148,150,.04);
+    }
+    [data-theme="terminal"] {
+      --bg:#0a0a0a;--surface:#111111;--card:#141414;
+      --border:rgba(0,255,65,.1);--border-hi:rgba(0,255,65,.2);
+      --accent:#00ff41;--accent-dim:rgba(0,255,65,.08);
+      --green:#00ff41;--green-dim:rgba(0,255,65,.08);
+      --amber:#ffb800;--amber-dim:rgba(255,184,0,.08);
+      --red:#ff3333;--red-dim:rgba(255,51,51,.08);
+      --text:#00ff41;--text-2:rgba(0,255,65,.7);--text-3:rgba(0,255,65,.4);
+      --noise-opacity:.5;--tab-bg:rgba(10,10,10,.95);
+      --hover-row:rgba(0,255,65,.03);
+    }
+    [data-theme="nord"] {
+      --bg:#2e3440;--surface:#3b4252;--card:#3b4252;
+      --border:rgba(216,222,233,.08);--border-hi:rgba(216,222,233,.15);
+      --accent:#88c0d0;--accent-dim:rgba(136,192,208,.10);
+      --green:#a3be8c;--green-dim:rgba(163,190,140,.10);
+      --amber:#ebcb8b;--amber-dim:rgba(235,203,139,.10);
+      --red:#bf616a;--red-dim:rgba(191,97,106,.10);
+      --text:#eceff4;--text-2:#d8dee9;--text-3:#7b88a1;
+      --noise-opacity:.25;--tab-bg:rgba(46,52,64,.92);
+      --hover-row:rgba(216,222,233,.02);
+    }
+    [data-theme="paper"] {
+      --bg:#faf8f5;--surface:#f0ece6;--card:#ffffff;
+      --border:rgba(120,100,80,.1);--border-hi:rgba(120,100,80,.18);
+      --accent:#8b5cf6;--accent-dim:rgba(139,92,246,.07);
+      --green:#16a34a;--green-dim:rgba(22,163,74,.07);
+      --amber:#ca8a04;--amber-dim:rgba(202,138,4,.07);
+      --red:#dc2626;--red-dim:rgba(220,38,38,.06);
+      --text:#1c1917;--text-2:#57534e;--text-3:#a8a29e;
+      --noise-opacity:0;--tab-bg:rgba(250,248,245,.92);
+      --hover-row:rgba(0,0,0,.02);
+    }
+
+    /* THEME SWITCHER */
+    .theme-bar{display:flex;align-items:center;gap:8px;margin-left:auto}
+    .theme-label{font-family:var(--font-mono);font-size:.6rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin-right:2px}
+    .theme-btn{appearance:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--border);cursor:pointer;transition:transform .15s,border-color .15s;position:relative;padding:0}
+    .theme-btn:hover{transform:scale(1.2);border-color:var(--text-3)}
+    .theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .theme-btn.active{border-color:var(--text);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text-3)}
+    .theme-btn[data-t="midnight"]{background:#0e1117}
+    .theme-btn[data-t="daylight"]{background:#ffffff}
+    .theme-btn[data-t="solarized"]{background:#002b36}
+    .theme-btn[data-t="terminal"]{background:#00ff41}
+    .theme-btn[data-t="nord"]{background:#88c0d0}
+    .theme-btn[data-t="paper"]{background:#f0ece6}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{height:100%;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+    body{min-height:100%;font-family:var(--font-body);font-size:14px;line-height:1.7;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+    body::before{content:'';position:fixed;inset:0;z-index:-1;opacity:var(--noise-opacity,.35);background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");background-repeat:repeat;background-size:256px;pointer-events:none}
+    a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+    code{font-family:var(--font-mono);font-size:.875em;color:var(--accent);background:var(--accent-dim);padding:1px 5px;border-radius:4px}
+    strong{font-weight:700;color:var(--text)}
+    .shell{max-width:960px;margin:0 auto;padding:0 32px}
+
+    /* HEADER */
+    .hdr{position:relative;padding:36px 0 28px;border-bottom:1px solid var(--border)}
+    .hdr::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 0%,var(--accent) 50%,transparent 100%);opacity:.35}
+    .hdr-row{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px}
+    .hdr-title{font-family:var(--font-display);font-size:1.5rem;font-weight:900;letter-spacing:-.01em}
+    .hdr-sub{font-size:.8125rem;color:var(--text-3);margin-top:2px}
+    .hdr-pipeline{font-family:var(--font-mono);font-size:.6875rem;font-weight:500;color:var(--text-3);letter-spacing:.04em}
+    .hdr-status{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;border:1px solid rgba(63,185,80,.3);background:var(--green-dim);font-family:var(--font-mono);font-size:.6875rem;font-weight:600;color:var(--green)}
+    .hdr-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green)}
+    .meta-bar{display:flex;flex-wrap:wrap;gap:8px;padding:20px 0 0}
+    .meta-chip{font-family:var(--font-mono);font-size:.6875rem;font-weight:500;color:var(--text-3);padding:5px 12px;border-radius:4px;background:var(--surface);border:1px solid var(--border)}
+
+    /* TABS */
+    .tab-rail{position:sticky;top:0;z-index:100;background:var(--tab-bg,rgba(14,17,23,.92));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:14px 0;margin-top:8px}
+    .tab-list{display:flex;flex-wrap:wrap;gap:6px}
+    .tab{appearance:none;font-family:var(--font-display);font-size:.75rem;font-weight:700;letter-spacing:.01em;color:var(--text-3);padding:9px 16px;border-radius:6px;border:1px solid transparent;background:transparent;cursor:pointer;transition:color .15s,background .15s,border-color .15s;user-select:none;white-space:nowrap}
+    .tab:hover{color:var(--text-2);background:var(--surface)}
+    .tab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+    .tab[aria-selected="true"]{color:var(--text);background:var(--surface);border-color:var(--border-hi)}
+    .tab .tab-num{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;font-size:.625rem;font-weight:800;margin-right:6px;background:var(--border);color:var(--text-3);vertical-align:middle}
+    .tab[aria-selected="true"] .tab-num{background:var(--accent-dim);color:var(--accent)}
+
+    /* PANELS */
+    .pnl{display:none;padding:36px 0 64px}
+    .pnl.active{display:block}
+    .pnl.active>.card{animation:cardIn .3s ease-out both}
+    .pnl.active>.card:nth-child(2){animation-delay:.05s}
+    .pnl.active>.card:nth-child(3){animation-delay:.10s}
+    .pnl.active>.card:nth-child(4){animation-delay:.15s}
+    .pnl.active>.card:nth-child(5){animation-delay:.20s}
+    .pnl.active>.card:nth-child(6){animation-delay:.25s}
+    @keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    /* CARDS */
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:32px}
+    .card+.card{margin-top:24px}
+    .card h2{font-family:var(--font-display);font-size:1.05rem;font-weight:800;letter-spacing:-.005em;margin-bottom:16px}
+    .card h3{font-family:var(--font-display);font-size:.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin:28px 0 10px}
+    .card h3:first-of-type{margin-top:16px}
+    .card p{font-size:.875rem;color:var(--text-2);line-height:1.75;margin-top:8px}
+    .card ul{margin:8px 0 8px 20px;font-size:.875rem;line-height:1.8;color:var(--text-2)}
+    .card li+li{margin-top:4px}
+
+    /* CALLOUTS */
+    .note{padding:18px 20px;border-radius:8px;margin-top:20px;font-size:.8125rem;line-height:1.7;border-left:3px solid}
+    .note.info{border-color:var(--accent);background:var(--accent-dim);color:var(--text-2)}
+    .note.ok{border-color:var(--green);background:var(--green-dim);color:var(--text-2)}
+    .note.warn{border-color:var(--amber);background:var(--amber-dim);color:var(--text-2)}
+    .note.danger{border-color:var(--red);background:var(--red-dim);color:var(--text-2)}
+
+    /* RULES LIST */
+    .rules{list-style:none;margin:0;display:flex;flex-direction:column;gap:2px}
+    .rules li{display:flex;align-items:center;gap:12px;padding:13px 18px;background:var(--surface);font-size:.8125rem;font-weight:600}
+    .rules li:first-child{border-radius:8px 8px 0 0}
+    .rules li:last-child{border-radius:0 0 8px 8px}
+    .rules li::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0}
+
+    /* TABLES */
+    .tbl-wrap{margin-top:16px;overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
+    table{width:100%;border-collapse:collapse;font-size:.8125rem}
+    th,td{text-align:left;padding:12px 18px;vertical-align:top;border-bottom:1px solid var(--border)}
+    th{font-family:var(--font-display);font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);background:var(--surface)}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr:hover{background:var(--hover-row,rgba(255,255,255,.015))}
+
+    /* CODE */
+    .pre{margin-top:16px;padding:20px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-family:var(--font-mono);font-size:.75rem;font-weight:400;line-height:1.75;color:var(--text-2);overflow-x:auto;white-space:pre}
+
+    /* BADGES */
+    .tier{display:inline-block;padding:2px 7px;border-radius:4px;font-family:var(--font-mono);font-size:.625rem;font-weight:600;letter-spacing:.03em;vertical-align:middle}
+    .tier.req{background:var(--green-dim);color:var(--green)}
+    .tier.full{background:var(--accent-dim);color:var(--accent)}
+
+    /* XREF */
+    .xref{color:var(--accent);cursor:pointer;font-weight:600;font-size:.8125rem}
+    .xref:hover{text-decoration:underline}
+
+    /* FOOTER */
+    .ftr{padding:28px 0 48px;border-top:1px solid var(--border);font-size:.75rem;color:var(--text-3);margin-top:16px}
+
+    @media(max-width:640px){.shell{padding:0 18px}.hdr-row{flex-direction:column;align-items:flex-start}.hdr-pipeline{display:none}.card{padding:24px 20px}.theme-bar{margin-left:0;margin-top:4px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hdr">
+      <div class="hdr-row">
+        <div>
+          <div class="hdr-title">Production Chain</div>
+          <div class="hdr-sub">Firmware · Embedded Linux · Desktop</div>
+        </div>
+        <div class="hdr-pipeline">Specify → Build → Test → Package → Sign → Publish → Deliver</div>
+        <div class="hdr-status">One signed archive per release</div>
+      </div>
+      <div class="meta-bar">
+        <span class="meta-chip">Jira</span>
+        <span class="meta-chip">Gerrit</span>
+        <span class="meta-chip">Jenkins</span>
+        <span class="meta-chip">Docker</span>
+        <span class="meta-chip">MinIO</span>
+        <div class="theme-bar">
+          <span class="theme-label">Theme</span>
+          <button class="theme-btn active" data-t="midnight" title="Midnight" aria-label="Midnight theme"></button>
+          <button class="theme-btn" data-t="daylight" title="Daylight" aria-label="Daylight theme"></button>
+          <button class="theme-btn" data-t="solarized" title="Solarized" aria-label="Solarized theme"></button>
+          <button class="theme-btn" data-t="terminal" title="Terminal" aria-label="Terminal theme"></button>
+          <button class="theme-btn" data-t="nord" title="Nord" aria-label="Nord theme"></button>
+          <button class="theme-btn" data-t="paper" title="Paper" aria-label="Paper theme"></button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tab-rail" aria-label="Documentation sections">
+      <div class="tab-list" role="tablist">
+        <button class="tab" role="tab" id="t-rules" aria-controls="p-rules" aria-selected="true" tabindex="0" data-tab="rules"><span class="tab-num">1</span>Rules &amp; Policy</button>
+        <button class="tab" role="tab" id="t-specs" aria-controls="p-specs" aria-selected="false" tabindex="-1" data-tab="specs"><span class="tab-num">2</span>Specs &amp; Requirements</button>
+        <button class="tab" role="tab" id="t-workflow" aria-controls="p-workflow" aria-selected="false" tabindex="-1" data-tab="workflow"><span class="tab-num">3</span>Workflow</button>
+        <button class="tab" role="tab" id="t-ci" aria-controls="p-ci" aria-selected="false" tabindex="-1" data-tab="ci"><span class="tab-num">4</span>CI Pipeline</button>
+        <button class="tab" role="tab" id="t-packaging" aria-controls="p-packaging" aria-selected="false" tabindex="-1" data-tab="packaging"><span class="tab-num">5</span>Packaging</button>
+        <button class="tab" role="tab" id="t-security" aria-controls="p-security" aria-selected="false" tabindex="-1" data-tab="security"><span class="tab-num">6</span>Security</button>
+        <button class="tab" role="tab" id="t-ops" aria-controls="p-ops" aria-selected="false" tabindex="-1" data-tab="ops"><span class="tab-num">7</span>Operations</button>
+      </div>
+    </nav>
+
+    <!-- 1 · RULES & POLICY -->
+    <section class="pnl active" id="p-rules" role="tabpanel" aria-labelledby="t-rules">
+      <div class="card">
+        <h2>Non‑negotiable rules</h2>
+        <ul class="rules">
+          <li>No Jira ticket → no merge</li>
+          <li>No code review → no merge</li>
+          <li>No CI build → no release</li>
+          <li>No signed archive (ZIP / TAR) → no delivery</li>
+          <li>Manufacturer downloads only from MinIO (<code>releases</code> bucket) — no email, no USB</li>
+          <li>No requirement without a test case → no "Done" in Jira</li>
+        </ul>
+        <div class="note warn"><strong>Contract:</strong> every release is exactly <strong>one archive</strong>, produced by CI, containing artifacts + docs + checksums + signatures.</div>
+      </div>
+      <div class="card">
+        <h2>Happy path</h2>
+        <div class="pre">Spec requirement (SRS / ICD section)
+            ↓
+Jira ticket (Spec-Ref + target + risk + release version)
+            ↓
+Developer commits (message includes Jira key + target tag)
+            ↓
+Gerrit review (approvals) + Jenkins pre-merge CI (Verified +1)
+            ↓
+Merge to main or release/X.Y branch
+            ↓
+Jenkins release pipeline (Docker) → build → test → package
+            ↓
+Generate sha256sums + sign checksums + SBOM
+            ↓
+Create ONE archive (ZIP or TAR) → upload to MinIO (releases bucket)
+            ↓
+Notify manufacturer → they download, verify signature, install/flash</div>
+        <h3>Commit message format</h3>
+        <div class="pre">PROJ-317 [FW]: Fix boot CRC check
+PROJ-102 [LINUX]: Update Wi‑Fi driver config
+PROJ-88  [DESKTOP]: Add export to CSV</div>
+      </div>
+      <div class="card">
+        <h2>Versioning policy</h2>
+        <p>All releases use semantic versioning: <strong>MAJOR.MINOR.PATCH</strong>.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Component</th><th>Bumped when</th><th>Examples</th></tr></thead>
+          <tbody>
+            <tr><td><strong>MAJOR</strong></td><td>Breaking change: incompatible protocol, new hardware revision requiring different image, removed API</td><td>v1.x.x → v2.0.0</td></tr>
+            <tr><td><strong>MINOR</strong></td><td>New feature or significant change that is backward-compatible</td><td>v2.0.x → v2.1.0</td></tr>
+            <tr><td><strong>PATCH</strong></td><td>Bug fix, security patch, documentation-only change</td><td>v2.1.0 → v2.1.1</td></tr>
+          </tbody>
+        </table></div>
+        <div class="note info"><strong>Firmware note:</strong> if the device's bootloader checks version numbers for compatibility, document the comparison logic alongside this policy. A MAJOR bump should signal "this update may not be reversible" or "requires bootloader update first."</div>
+      </div>
+      <div class="card">
+        <h2>Tool stack</h2>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Tool</th><th>Role</th><th>What we enforce</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Jira</strong></td><td>Requirements, planning, traceability</td><td>Every change links to a ticket; "Fix Version" drives release notes</td></tr>
+            <tr><td><strong>Gerrit</strong></td><td>Code review + audit trail</td><td>No merge without approvals + CI Verified + Jira key</td></tr>
+            <tr><td><strong>Jenkins</strong></td><td>Build, test, package, sign, publish</td><td>Releases are produced only by CI — never local machines</td></tr>
+            <tr><td><strong>Docker</strong></td><td>Reproducible toolchains</td><td>Pinned image tags / digests: <code>fw-build:1.0</code>, <code>desktop-build:1.0</code>, <code>yocto-build:1.0</code>, <code>ci-signer:1.0</code>. Toolchain changes require a ticket.</td></tr>
+            <tr><td><strong>MinIO</strong></td><td>S3-compatible artifact store</td><td>No email delivery; manufacturer gets read-only access. Buckets: <code>releases</code>, <code>ci-artifacts</code>, <code>keys</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2>Maturity tiers</h2>
+        <p>Not every practice needs to be in place on day one. Adopt in order.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Practice</th><th>Tier</th><th>When to adopt</th></tr></thead>
+          <tbody>
+            <tr><td>Jira ticket per change</td><td><span class="tier req">REQUIRED</span></td><td>Day 1</td></tr>
+            <tr><td>Spec-Ref + Test-Case fields in Jira</td><td><span class="tier req">REQUIRED</span></td><td>Day 1 — <a class="xref" data-goto="specs">details in Specs tab</a></td></tr>
+            <tr><td>Gerrit code review</td><td><span class="tier req">REQUIRED</span></td><td>Day 1</td></tr>
+            <tr><td>CI-only builds + signed archive</td><td><span class="tier req">REQUIRED</span></td><td>Day 1</td></tr>
+            <tr><td>SHA-256 checksums + GPG signature</td><td><span class="tier req">REQUIRED</span></td><td>Day 1</td></tr>
+            <tr><td>Docker-pinned toolchains</td><td><span class="tier req">REQUIRED</span></td><td>Day 1</td></tr>
+            <tr><td>Unit test gate</td><td><span class="tier req">REQUIRED</span></td><td>Day 1</td></tr>
+            <tr><td>SBOM (CycloneDX)</td><td><span class="tier req">REQUIRED</span> embedded Linux; <span class="tier full">FULL</span> firmware</td><td>EU CRA and OEM contracts mandate it</td></tr>
+            <tr><td>Static analysis (MISRA, Coverity)</td><td><span class="tier full">FULL</span></td><td>After CI basics are stable</td></tr>
+            <tr><td>Hardware-in-the-loop tests</td><td><span class="tier full">FULL</span></td><td>When test hardware is available</td></tr>
+            <tr><td>Cosign / Sigstore</td><td><span class="tier full">FULL</span></td><td>When you want ephemeral keys tied to CI identity</td></tr>
+            <tr><td>OTA update pipeline</td><td><span class="tier full">FULL</span></td><td>When devices need remote updates</td></tr>
+            <tr><td>Automated release notification</td><td><span class="tier full">FULL</span></td><td>After manual process is proven</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- 2 · SPECS & REQUIREMENTS -->
+    <section class="pnl" id="p-specs" role="tabpanel" aria-labelledby="t-specs">
+      <div class="card">
+        <h2>Why this tab exists</h2>
+        <p>The production chain starts before code — it starts with a requirement. If you can't trace a release artifact back to the spec that demanded it, your chain has a gap at the very beginning. This matters for audits (ISO 26262, IEC 62304, EU CRA) and it matters for engineering: untraceable features are untestable features.</p>
+        <div class="pre">Spec document (what to build)
+            ↓
+Jira requirement ticket (what to implement)
+            ↓
+Code commit (Jira key in message)
+            ↓
+Test case (linked to Jira requirement)
+            ↓
+CI validates (tests pass → requirement covered)
+            ↓
+Release archive (RELEASE_NOTES.md lists all Jira tickets → all traced back to specs)</div>
+      </div>
+
+      <div class="card">
+        <h2>Traceability chain</h2>
+        <p>Every artifact in a release must trace back to a requirement, and every requirement must trace forward to at least one test. The chain has five links:</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Link</th><th>From</th><th>To</th><th>How it's enforced</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1 · Spec → Requirement</strong></td><td>Spec document section</td><td>Jira ticket</td><td>Jira <code>Spec-Ref</code> field contains document ID + section (e.g. <code>SRS-FW-3.2.1</code>)</td></tr>
+            <tr><td><strong>2 · Requirement → Code</strong></td><td>Jira ticket</td><td>Gerrit change</td><td>Commit message starts with Jira key. Gerrit rejects commits without one.</td></tr>
+            <tr><td><strong>3 · Requirement → Test</strong></td><td>Jira ticket</td><td>Test case / test file</td><td>Jira <code>Test-Case</code> link field, or test file naming convention (see below)</td></tr>
+            <tr><td><strong>4 · Test → CI result</strong></td><td>Test case</td><td>Jenkins build report</td><td>CI publishes test results per build. Failures block the release pipeline.</td></tr>
+            <tr><td><strong>5 · Release → Requirements</strong></td><td>Release archive</td><td>Jira Fix Version</td><td>RELEASE_NOTES.md auto-generated from Jira. Every ticket in the release is listed.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="note info"><strong>Minimum viable traceability:</strong> links 2 and 5 are already enforced by the production chain (Jira key in commits + auto-generated release notes). Links 1 and 3 require discipline in Jira — fill the <code>Spec-Ref</code> and <code>Test-Case</code> fields. Link 4 is automatic if CI runs tests.</div>
+      </div>
+
+      <div class="card">
+        <h2>Jira fields for traceability</h2>
+        <p>These fields turn Jira from a task tracker into a requirements management tool. Add them as custom fields if they don't exist.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Field</th><th>Type</th><th>Required?</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Spec-Ref</strong></td><td>Text (short)</td><td>Required for features; optional for bugs</td><td><code>SRS-FW-3.2.1</code>, <code>HW-IF-SPEC-4.7</code></td></tr>
+            <tr><td><strong>Test-Case</strong></td><td>Issue link or text</td><td>Required before ticket can move to "Done"</td><td>Link to test ticket, or <code>test_boot_crc.c::test_crc_valid</code></td></tr>
+            <tr><td><strong>Req-Type</strong></td><td>Select</td><td>Required</td><td>Functional / Non-functional / Interface / Safety</td></tr>
+            <tr><td><strong>Verification-Method</strong></td><td>Select</td><td>Required for safety-critical</td><td>Test / Analysis / Inspection / Demonstration</td></tr>
+          </tbody>
+        </table></div>
+        <div class="note warn"><strong>Enforcement tip:</strong> configure Jira workflow validators so that a ticket cannot transition to "Done" or "Ready for Release" unless <code>Spec-Ref</code> and <code>Test-Case</code> are populated. This prevents gaps from accumulating.</div>
+      </div>
+
+      <div class="card">
+        <h2>Spec document management</h2>
+        <h3>Where specs live</h3>
+        <ul>
+          <li><strong>Source of truth:</strong> specs are versioned files in a Git repository (same repo as code, or a dedicated <code>specs/</code> repo). Not in Confluence, not in SharePoint, not in email.</li>
+          <li><strong>Format:</strong> Markdown, AsciiDoc, or LaTeX — anything that diffs well. Word documents are acceptable as a transitional step but must be committed to Git, not floating on a shared drive.</li>
+          <li><strong>Naming:</strong> <code>SRS-&lt;target&gt;-v&lt;X.Y&gt;.md</code> (e.g. <code>SRS-FW-v1.2.md</code>, <code>ICD-HW-FW-v2.0.md</code>)</li>
+        </ul>
+        <h3>Versioning</h3>
+        <ul>
+          <li>Spec versions are independent of software versions but must be referenced by the release. RELEASE_NOTES.md should state which spec version the release implements.</li>
+          <li>Spec changes go through Gerrit review — same process as code. A spec change without a corresponding Jira ticket is a red flag.</li>
+          <li>Tag the spec repo when a release branch is cut so you can always find "which spec was current at release time."</li>
+        </ul>
+        <h3>Document types</h3>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Document</th><th>Abbreviation</th><th>Owned by</th><th>Describes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>System Requirements Spec</strong></td><td>SyRS</td><td>Systems engineer</td><td>High-level product requirements, use cases, constraints</td></tr>
+            <tr><td><strong>Software Requirements Spec</strong></td><td>SRS</td><td>SW/FW lead</td><td>Detailed SW behavior derived from SyRS</td></tr>
+            <tr><td><strong>Interface Control Document</strong></td><td>ICD</td><td>HW + FW leads (jointly)</td><td>HW/SW boundary: registers, pinouts, protocols, timing</td></tr>
+            <tr><td><strong>Test Plan</strong></td><td>TP</td><td>QA / test lead</td><td>Which requirements, which tests, which environments</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>Requirements coverage</h2>
+        <p>At release time, CI should be able to answer: <em>"Is every requirement in this release exercised by at least one passing test?"</em></p>
+        <h3>How to measure it</h3>
+        <ul>
+          <li><strong>Test naming convention:</strong> test files or test functions include the Jira key or Spec-Ref they cover — e.g. <code>test_PROJ317_boot_crc.c</code> or a <code>@requirement(PROJ-317)</code> annotation in the test framework.</li>
+          <li><strong>Jira query at release:</strong> <code>fixVersion = "1.4.2" AND "Test-Case" is EMPTY</code> — this must return zero results before the release pipeline runs.</li>
+          <li><strong>CI report:</strong> the release pipeline generates a requirements coverage summary alongside the test results. This can be a simple matrix (requirement × test status) or a tool-generated traceability report.</li>
+        </ul>
+        <h3>Coverage tiers</h3>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Level</th><th>What it proves</th><th>Tier</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Every ticket has a Test-Case link</strong></td><td>No requirement was forgotten</td><td><span class="tier req">REQUIRED</span></td></tr>
+            <tr><td><strong>Every linked test passes in CI</strong></td><td>No requirement is broken</td><td><span class="tier req">REQUIRED</span></td></tr>
+            <tr><td><strong>Requirements traceability matrix (RTM) in release archive</strong></td><td>Auditors can verify the chain without Jira access</td><td><span class="tier full">FULL</span></td></tr>
+            <tr><td><strong>Bidirectional traceability (spec ↔ req ↔ test ↔ code)</strong></td><td>Full regulatory compliance (IEC 62304, ISO 26262)</td><td><span class="tier full">FULL</span></td></tr>
+          </tbody>
+        </table></div>
+        <div class="note info"><strong>Tooling:</strong> for lightweight projects, a Jira filter + CI script is enough. For safety-critical projects, consider dedicated tools (Polarion, Doors, Jama) that integrate with Jira and generate the RTM automatically.</div>
+      </div>
+
+      <div class="card">
+        <h2>Hardware / software spec handoff</h2>
+        <p>When the hardware team revises a board, firmware and embedded Linux are directly affected. The handoff must be explicit and tracked.</p>
+        <h3>Interface Control Document (ICD)</h3>
+        <ul>
+          <li>The ICD is <strong>co-owned</strong> by HW and FW leads. Neither side can change it unilaterally.</li>
+          <li>It lives in Git, reviewed via Gerrit, and any change creates a Jira ticket that is linked to affected FW/SW requirements.</li>
+          <li>The ICD covers: GPIO / pin assignments, communication buses (SPI, I²C, UART, USB), register maps, power sequencing and timing constraints, boot mode configuration, and test points.</li>
+        </ul>
+        <h3>Board revision flow</h3>
+        <div class="pre">HW team announces new board revision (e.g. rev C → rev D)
+            ↓
+ICD updated in Git — Gerrit review with HW + FW leads as mandatory reviewers
+            ↓
+Jira tickets created for every FW/SW change required by the new ICD
+    (each ticket has Spec-Ref pointing to the new ICD section)
+            ↓
+FW/SW changes go through normal workflow (commit → review → CI → release)
+            ↓
+Release notes state: "Supports board rev D (ICD v2.3)"</div>
+        <h3>Rules</h3>
+        <ul>
+          <li>A board revision without an ICD update is a process failure — escalate.</li>
+          <li>FW must never be released against an ICD version it wasn't tested with. CI should build against the ICD-specified hardware config.</li>
+          <li>When supporting multiple board revisions simultaneously, each gets its own build variant and its own test matrix. The archive may contain multiple binaries (e.g. <code>fw-revC-v1.4.2.bin</code>, <code>fw-revD-v1.4.2.bin</code>).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 · WORKFLOW -->
+    <section class="pnl" id="p-workflow" role="tabpanel" aria-labelledby="t-workflow">
+      <div class="card">
+        <h2>Branching strategy</h2>
+        <div class="pre">main  ─────●────●────●────●────●────●──── (latest development)
+              │                   │
+              └── release/1.4 ───●── v1.4.0 ──●── v1.4.1 (hotfix)
+                                  │
+                                  └── cherry-pick back to main
+              │
+              └── release/2.0 ───●── v2.0.0 ──●── v2.0.1</div>
+        <h3>Branch rules</h3>
+        <ul>
+          <li><strong>main</strong> — active development. All new features merge here first.</li>
+          <li><strong>release/X.Y</strong> — cut from main when a release is being stabilized. Only bug fixes and security patches.</li>
+          <li><strong>Hotfixes:</strong> commit to the affected <code>release/X.Y</code>. Cherry-pick to <code>main</code> and any newer release branches.</li>
+          <li><strong>No long-lived feature branches.</strong> Use feature flags or short-lived topic branches that merge within days.</li>
+        </ul>
+        <h3>Who creates release branches?</h3>
+        <p>The release manager (or CI automation) creates <code>release/X.Y</code> from <code>main</code> when the Jira "Fix Version" is complete and all tickets are resolved.</p>
+        <div class="note warn"><strong>Parallel release example:</strong> devices run v1.4, development is at v2.0. Bug found in v1.4 → fix goes to <code>release/1.4</code> producing v1.4.1, cherry-picked to <code>release/2.0</code> and <code>main</code>. Each branch gets its own CI run and signed archive.</div>
+      </div>
+      <div class="card">
+        <h2>End‑to‑end workflow</h2>
+        <h3>1 · Jira ticket</h3>
+        <ul>
+          <li>Create ticket: Bug / Feature / Hotfix</li>
+          <li>Fill: target (FW / LINUX / DESKTOP), risk level, "Fix Version", target branch(es)</li>
+          <li>Fill: <code>Spec-Ref</code> (required for features), <code>Req-Type</code> — see <a class="xref" data-goto="specs">Specs tab</a></li>
+        </ul>
+        <h3>2 · Commit rules</h3>
+        <div class="note ok"><strong>Dev environment:</strong> all coding and building happens inside Docker containers. Use <code>dev-fw</code>, <code>dev-desktop</code>, or <code>dev-yocto</code> to enter the right build shell for your project. See <a class="xref" data-goto="ci">CI Pipeline → Docker</a> for image details.</div>
+        <div class="pre">PROJ-317 [FW]: Fix boot CRC check
+PROJ-102 [LINUX]: Update Wi‑Fi driver config
+PROJ-88  [DESKTOP]: Add export to CSV</div>
+        <p>Every commit must start with the Jira key and a target tag. The body should include "why" — not just "what."</p>
+        <h3>3 · Gerrit review</h3>
+        <ul>
+          <li>Push for review: <code>git push origin HEAD:refs/for/main</code></li>
+          <li>Gerrit blocks merge unless: Jira key + approvals + Jenkins Verified +1 + no unresolved comments</li>
+          <li>High-risk firmware paths require <strong>2 approvals</strong></li>
+        </ul>
+        <h3>4 · Merge → release build</h3>
+        <ul>
+          <li>Merge to <code>main</code> or <code>release/X.Y</code></li>
+          <li>Jenkins builds, tests, packages, signs → final archive uploaded to MinIO</li>
+        </ul>
+        <h3>5 · Notification</h3>
+        <ul>
+          <li>Manufacturer receives: download link, RELEASE_NOTES.md, verification instructions</li>
+          <li>Sent by CI (automated). Manual acceptable before automation is in place — Jira must record it.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Gerrit quick reference</h2>
+        <h3>Push for review</h3>
+        <div class="pre"># To main
+git push origin HEAD:refs/for/main
+
+# To a release branch
+git push origin HEAD:refs/for/release/1.4
+
+# With a topic (groups related changes)
+git push origin HEAD:refs/for/main%topic=fix-crc-boot</div>
+        <h3>Amend and update a review</h3>
+        <div class="pre">git add -A
+git commit --amend          # keeps the same Change-Id
+git push origin HEAD:refs/for/main</div>
+        <h3>Rebase onto latest main</h3>
+        <div class="pre">git fetch origin
+git rebase origin/main      # resolve conflicts if any
+git push origin HEAD:refs/for/main</div>
+        <h3>Submission checks</h3>
+        <ul>
+          <li>Jira key in subject line</li>
+          <li>At least 1 approval (2 for high-risk firmware)</li>
+          <li>Jenkins: <strong>Verified +1</strong></li>
+          <li>No unresolved comments</li>
+          <li>Change-Id footer present (auto-added by commit-msg hook)</li>
+        </ul>
+        <h3>Dashboard queries</h3>
+        <div class="pre"># My open reviews
+status:open owner:self
+
+# Reviews waiting for my approval
+status:open reviewer:self -owner:self
+
+# Open changes on a release branch
+status:open branch:release/1.4</div>
+      </div>
+    </section>
+
+    <!-- 4 · CI PIPELINE -->
+    <section class="pnl" id="p-ci" role="tabpanel" aria-labelledby="t-ci">
+      <div class="card">
+        <h2>Jenkins pipelines</h2>
+        <h3>Pre‑merge pipeline (per review)</h3>
+        <ul>
+          <li>Format / lint → unit tests → build → static analysis (if enabled)</li>
+          <li>Votes back to Gerrit: Verified +1 / −1</li>
+          <li>Runs inside the same Docker image used for release builds</li>
+        </ul>
+        <h3>Release pipeline (creates the archive)</h3>
+        <ul>
+          <li>Clean build inside pinned Docker image</li>
+          <li>Integration / smoke tests</li>
+          <li>Package artifacts into <code>release/</code> staging folder</li>
+          <li>Generate SBOM</li>
+          <li>Create checksums + sign with release key</li>
+          <li><strong>Create final ZIP / TAR as the last step</strong></li>
+          <li>Upload to MinIO (<code>releases/</code> bucket)</li>
+          <li>Send release notification</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Test requirements</h2>
+        <p>A pipeline that runs zero tests satisfies "CI built it" but not "CI tested it." Minimum gates:</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Gate</th><th>Firmware</th><th>Embedded Linux</th><th>Desktop</th><th>Tier</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Build succeeds</strong></td><td>✓</td><td>✓</td><td>✓</td><td><span class="tier req">REQ</span></td></tr>
+            <tr><td><strong>Unit tests pass</strong></td><td>✓</td><td>✓</td><td>✓</td><td><span class="tier req">REQ</span></td></tr>
+            <tr><td><strong>Coverage ≥ threshold</strong></td><td>≥ 60%</td><td>≥ 50% (app)</td><td>≥ 70%</td><td><span class="tier req">REQ</span></td></tr>
+            <tr><td><strong>Linter / formatter</strong></td><td>✓</td><td>✓</td><td>✓</td><td><span class="tier req">REQ</span></td></tr>
+            <tr><td><strong>Integration / smoke</strong></td><td>Boot + comms</td><td>Boot + services</td><td>UI smoke</td><td><span class="tier req">REQ</span></td></tr>
+            <tr><td><strong>Static analysis</strong></td><td>MISRA / Coverity</td><td>App layer</td><td>Optional</td><td><span class="tier full">FULL</span></td></tr>
+            <tr><td><strong>HIL testing</strong></td><td>Flash + functional</td><td>Boot + peripherals</td><td>N/A</td><td><span class="tier full">FULL</span></td></tr>
+            <tr><td><strong>Fuzz testing</strong></td><td>Protocol parsers</td><td>Network services</td><td>File parsers</td><td><span class="tier full">FULL</span></td></tr>
+          </tbody>
+        </table></div>
+        <div class="note warn"><strong>Coverage thresholds are starting points.</strong> Adjust per project. The point is that a threshold exists and CI enforces it — reporting without gating is not a gate.</div>
+        <div class="note info"><strong>Code coverage ≠ requirements coverage.</strong> Code coverage measures lines executed; requirements coverage measures specs verified. Both matter. See <a class="xref" data-goto="specs">requirements coverage in the Specs tab</a>.</div>
+      </div>
+      <div class="card">
+        <h2>Reference packaging script</h2>
+        <div class="pre">mkdir -p release/{artifacts,checksums,signatures,docs,sbom}
+
+cp build/output/* release/artifacts/
+cp docs/*.md release/docs/
+
+# SBOM (embedded Linux — always; firmware — when required)
+syft dir:release/artifacts -o cyclonedx-json > release/sbom/sbom.cdx.json
+
+# Checksums (sorted for reproducibility)
+( cd release && find artifacts sbom -type f -print0 | sort -z | xargs -0 sha256sum ) \
+  > release/checksums/sha256sums.txt
+
+# Sign checksums
+gpg --detach-sign --armor \
+  -o release/signatures/sha256sums.txt.asc \
+  release/checksums/sha256sums.txt
+
+# ZIP (firmware / desktop)
+( cd release && zip -r ../fw-boardA-v1.4.2.zip . )
+
+# TAR.GZ (embedded Linux)
+( cd release && tar -czf ../linux-boardB-v2.1.0.tar.gz . )</div>
+      </div>
+      <div class="card">
+        <h2>Docker (reproducible toolchains)</h2>
+        <h3>Dev + CI images</h3>
+        <p>All development and CI work happens inside Docker containers. No native toolchains on the host. Four images, managed by <code>setup.sh</code>:</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Image</th><th>Target</th><th>Contents</th><th>Wrapper</th></tr></thead>
+          <tbody>
+            <tr><td><code>fw-build:1.0</code></td><td>Firmware</td><td>ARM GCC, CMake, Ninja, OpenOCD, GDB multiarch</td><td><code>dev-fw</code></td></tr>
+            <tr><td><code>desktop-build:1.0</code></td><td>Desktop</td><td>GCC, Clang, CMake, Ninja, pkg-config</td><td><code>dev-desktop</code></td></tr>
+            <tr><td><code>yocto-build:1.0</code></td><td>Embedded Linux</td><td>Full Yocto host deps, shared sstate-cache via bind mount</td><td><code>dev-yocto</code></td></tr>
+            <tr><td><code>ci-signer:1.0</code></td><td>Release signing</td><td>GPG, zip/tar tools, CycloneDX SBOM generator</td><td>Jenkins only</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Rules</h3>
+        <ul>
+          <li>Pinned image tags — never <code>:latest</code>. Bump version, update wrappers, communicate to team.</li>
+          <li>Toolchain updates via versioned images + Jira ticket</li>
+          <li>Release notes record Docker image digest used (traceability)</li>
+          <li>Dockerfiles live in <code>/opt/production-chain/images/</code> — version them in Git</li>
+        </ul>
+        <h3>Developer workflow</h3>
+        <div class="pre"># Firmware project — enter build container
+dev-fw
+cmake -B build -G Ninja && ninja -C build && ninja -C build test
+exit
+
+# Yocto project — shared cache across all developers
+dev-yocto
+source oe-init-build-env
+source ~/.yocto-env          # applies shared sstate + downloads paths
+bitbake core-image-minimal
+exit
+
+# Or use VS Code devcontainers:
+# Copy template → "Reopen in Container"
+cp -r /opt/production-chain/devcontainer-templates/firmware/.devcontainer .</div>
+        <div class="note info"><strong>USB debug probes</strong> (J-Link, ST-Link) are passed through to <code>fw-build</code> containers via <code>/dev/bus/usb</code> bind mount. Udev rules on the host ensure correct permissions — this is the only thing that must live on the host.</div>
+        <div class="note warn"><strong>Yocto I/O optimization:</strong> the Yocto <code>TMPDIR</code>, <code>SSTATE_DIR</code>, and <code>DL_DIR</code> are bind-mounted — not on Docker's overlay filesystem. This avoids the 2× build time penalty of overlayfs for I/O-heavy Yocto builds.</div>
+      </div>
+    </section>
+
+    <!-- 5 · PACKAGING -->
+    <section class="pnl" id="p-packaging" role="tabpanel" aria-labelledby="t-packaging">
+      <div class="card">
+        <h2>ZIP &amp; TAR policy</h2>
+        <div class="note ok"><strong>Rule:</strong> every delivery is a <strong>single release archive produced by CI</strong>. Type is ZIP or TAR depending on target.</div>
+        <h3>Archive naming</h3>
+        <div class="pre">&lt;product&gt;-&lt;target&gt;-vX.Y.Z.&lt;zip|tar.gz|tar.xz&gt;
+fw-boardA-v1.4.2.zip
+linux-boardB-v2.1.0.tar.gz
+desktop-win-v3.0.1.zip</div>
+        <h3>Mandatory archive layout</h3>
+        <div class="pre">&lt;release-archive&gt;
+ ├── artifacts/
+ │    └── (binaries, images, installers…)
+ ├── checksums/
+ │    └── sha256sums.txt
+ ├── signatures/
+ │    ├── sha256sums.txt.asc   (GPG detached signature)
+ │    └── cosign.bundle        (optional)
+ ├── sbom/
+ │    └── sbom.cdx.json        (required for embedded Linux)
+ └── docs/
+      ├── RELEASE_NOTES.md
+      ├── INSTALL.md or FLASHING.md
+      └── UPGRADE.md (if applicable)</div>
+        <div class="note warn"><strong>Embedded Linux:</strong> prefer TAR (preserves permissions + symlinks). ZIP is best for desktop and simple firmware bundles.</div>
+      </div>
+      <div class="card">
+        <h2>Decision table: ZIP vs TAR</h2>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Target</th><th>Format</th><th>Why</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Desktop (Windows)</strong></td><td>ZIP</td><td>Native support</td><td>Ship .msi / .exe inside</td></tr>
+            <tr><td><strong>Desktop (macOS)</strong></td><td>ZIP</td><td>Common, easy unpack</td><td>Ship .dmg inside</td></tr>
+            <tr><td><strong>Desktop (Linux)</strong></td><td>TAR.GZ</td><td>Preserves file modes</td><td>.deb / .rpm bundles</td></tr>
+            <tr><td><strong>Firmware</strong></td><td>ZIP</td><td>Permissions not needed</td><td>.bin / .hex / .elf + docs</td></tr>
+            <tr><td><strong>Embedded Linux</strong></td><td>TAR.GZ / XZ</td><td>Symlinks + permissions</td><td>Rootfs, kernel, OTA</td></tr>
+            <tr><td><strong>SDK / toolchain</strong></td><td>TAR.XZ</td><td>Best compression</td><td>Split per host OS</td></tr>
+            <tr><td><strong>Mixed audience</strong></td><td>ZIP</td><td>Lowest friction</td><td>No symlink needs</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2>Archive examples</h2>
+        <h3>Firmware (ZIP)</h3>
+        <div class="pre">fw-boardA-v1.4.2.zip
+ ├── artifacts/
+ │    ├── fw-v1.4.2.bin
+ │    ├── fw-v1.4.2.hex
+ │    └── fw-v1.4.2.elf
+ ├── checksums/sha256sums.txt
+ ├── signatures/sha256sums.txt.asc
+ └── docs/
+      ├── FLASHING.md
+      └── RELEASE_NOTES.md</div>
+        <h3>Embedded Linux (TAR.GZ)</h3>
+        <div class="pre">linux-boardB-v2.1.0.tar.gz
+ ├── artifacts/
+ │    ├── image-v2.1.0.wic
+ │    ├── kernel/
+ │    ├── bootloader/
+ │    └── modules.tar.gz
+ ├── checksums/sha256sums.txt
+ ├── signatures/sha256sums.txt.asc
+ ├── sbom/sbom.cdx.json
+ └── docs/
+      ├── INSTALL.md
+      ├── UPGRADE.md
+      └── RELEASE_NOTES.md</div>
+      </div>
+      <div class="card">
+        <h2>RELEASE_NOTES.md template</h2>
+        <p>Auto-generated from Jira "Fix Version" by CI. Release manager may edit before the archive is sealed.</p>
+        <div class="pre"># Release Notes — fw-boardA v1.4.2
+
+**Date:** 2025-06-15
+**Branch:** release/1.4
+**Docker image:** fw-build@sha256:abc123…
+**Jira Fix Version:** [PROJ v1.4.2](https://jira.example.com/…)
+
+## Changes
+- PROJ-317 [FW]: Fix boot CRC check (Bug, High)
+- PROJ-320 [FW]: Improve sleep-mode power draw (Feature)
+
+## Known issues
+- PROJ-325: BLE pairing fails intermittently on board rev C
+
+## Upgrade notes
+- No breaking changes from v1.4.1
+- Safe to flash over v1.4.0 or v1.4.1 without factory reset
+
+## Verification
+  gpg --verify signatures/sha256sums.txt.asc checksums/sha256sums.txt
+  sha256sum -c checksums/sha256sums.txt</div>
+      </div>
+    </section>
+
+    <!-- 6 · SECURITY -->
+    <section class="pnl" id="p-security" role="tabpanel" aria-labelledby="t-security">
+      <div class="card">
+        <h2>Integrity &amp; authenticity</h2>
+        <ul>
+          <li><strong>Checksums:</strong> SHA‑256 for every artifact and SBOM in the archive</li>
+          <li><strong>Signing:</strong> sign the checksums file with the project release key (GPG)</li>
+          <li><strong>Access control:</strong> manufacturer gets read‑only MinIO credentials to the <code>releases</code> bucket</li>
+          <li><strong>SBOM:</strong> CycloneDX JSON — required for embedded Linux, recommended for all</li>
+        </ul>
+        <div class="note warn">Archive format (ZIP vs TAR) doesn't change crypto. Verify signed checksums first, then verify artifact hashes match.</div>
+      </div>
+      <div class="card">
+        <h2>GPG vs cosign</h2>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Method</th><th>Use when</th><th>Key type</th><th>Tradeoffs</th></tr></thead>
+          <tbody>
+            <tr><td><strong>GPG</strong></td><td>Default. Traditional PGP verification. Works offline.</td><td>Long-lived RSA / Ed25519</td><td>Manual rotation + distribution. Compromise requires revocation.</td></tr>
+            <tr><td><strong>Cosign</strong></td><td>CI identity is sufficient. Ephemeral keys tied to OIDC.</td><td>Ephemeral</td><td>Requires network to verify. Manufacturer trusts OIDC issuer.</td></tr>
+            <tr><td><strong>Both</strong></td><td>High-assurance: offline GPG + Sigstore transparency log.</td><td>Both</td><td>More complexity. Worth it for safety-critical targets.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2>Key management</h2>
+        <h3>GPG release key lifecycle</h3>
+        <ul>
+          <li><strong>Generation:</strong> dedicated release key (RSA-4096 or Ed25519) per project. Never reuse personal keys.</li>
+          <li><strong>Storage:</strong> private key in secrets manager (Vault, KMS, Jenkins credentials). Never in the repo.</li>
+          <li><strong>Access:</strong> only the CI service account uses the private key. No manual signing.</li>
+          <li><strong>Rotation:</strong> annually or after CI admin personnel changes. Notify manufacturer before first release with new key.</li>
+          <li><strong>Compromise:</strong> revoke immediately, generate new key, re-sign latest release, notify consumers, document in Jira.</li>
+          <li><strong>Backup:</strong> encrypted offline backup accessible to ≥ 2 authorized team members.</li>
+        </ul>
+        <h3>Public key distribution</h3>
+        <ul>
+          <li>Include <code>release-key.pub.asc</code> in the archive's <code>docs/</code> folder</li>
+          <li>Publish at a stable MinIO path: <code>keys/release-key.pub.asc</code></li>
+          <li>Manufacturer pins fingerprint on first use</li>
+        </ul>
+        <div class="note danger"><strong>Never</strong> store the GPG private key in the Git repository, even encrypted. Never expose it in CI logs.</div>
+      </div>
+      <div class="card">
+        <h2>Verification steps</h2>
+        <h3>1 · Import the release public key (first time)</h3>
+        <div class="pre">gpg --import docs/release-key.pub.asc
+# Verify fingerprint matches expected value</div>
+        <h3>2 · Verify signature of checksums</h3>
+        <div class="pre">gpg --verify signatures/sha256sums.txt.asc checksums/sha256sums.txt
+# Expect: "Good signature from …"</div>
+        <h3>3 · Verify artifacts match checksums</h3>
+        <div class="pre">sha256sum -c checksums/sha256sums.txt
+# Expect: every file shows "OK"</div>
+        <h3>Optional · cosign</h3>
+        <div class="pre">cosign verify-blob \
+  --bundle signatures/cosign.bundle \
+  --cert-identity &lt;ci-service-account&gt; \
+  --cert-oidc-issuer &lt;your-oidc-issuer-url&gt; \
+  checksums/sha256sums.txt</div>
+      </div>
+    </section>
+
+    <!-- 7 · OPERATIONS -->
+    <section class="pnl" id="p-ops" role="tabpanel" aria-labelledby="t-ops">
+      <div class="card">
+        <h2>Artifact retention policy</h2>
+        <p>MinIO stores every release immutably. Removal requires a Jira ticket and project lead approval.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Category</th><th>Retention</th><th>Rationale</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Production releases</strong></td><td>Product life + 5 years</td><td>Field devices may need reflashing years after EOL</td></tr>
+            <tr><td><strong>RC / pre-prod</strong></td><td>1 year after GA release</td><td>Useful for regression debugging</td></tr>
+            <tr><td><strong>CI artifacts (non-release)</strong></td><td>90 days</td><td>Debugging CI failures only</td></tr>
+            <tr><td><strong>GPG public keys</strong></td><td>Indefinite</td><td>Needed to verify old releases</td></tr>
+          </tbody>
+        </table></div>
+        <div class="note info"><strong>Tip:</strong> configure MinIO lifecycle rules (<code>mc ilm</code>) to match this table. <code>ci-artifacts</code> bucket already has a 90-day auto-expire. Review annually.</div>
+      </div>
+      <div class="card">
+        <h2>Rollback &amp; failed releases</h2>
+        <p>MinIO is immutable — you supersede, never delete.</p>
+        <h3>Critical bug found after release</h3>
+        <ul>
+          <li><strong>1 · Jira:</strong> P1 / Blocker ticket referencing the affected release</li>
+          <li><strong>2 · Notify:</strong> tell manufacturer immediately — "do not flash vX.Y.Z, fix incoming"</li>
+          <li><strong>3 · Fix:</strong> commit to <code>release/X.Y</code>, normal review + CI</li>
+          <li><strong>4 · Release:</strong> CI produces vX.Y.Z+1 alongside the old archive (no overwrite)</li>
+          <li><strong>5 · Mark:</strong> add <code>SUPERSEDED.md</code> to old archive's entry</li>
+          <li><strong>6 · Cherry-pick:</strong> apply fix to <code>main</code> and other affected branches</li>
+        </ul>
+        <div class="note danger"><strong>Never delete or overwrite a published archive.</strong> Other teams may have referenced it by checksum. Deletion breaks auditability.</div>
+        <h3>Firmware rollback on device</h3>
+        <p>On-device rollback depends on the bootloader and update mechanism — documented in FLASHING.md, not here. The production chain ensures older archives remain available so rollback is possible when hardware supports it.</p>
+      </div>
+      <div class="card">
+        <h2>OTA / field updates</h2>
+        <p>This document covers delivery <strong>to the manufacturer</strong>. Devices in the field are a separate channel.</p>
+        <div class="note warn"><strong>If your product ships devices with OTA, you need a separate OTA design doc</strong> covering: update framework (SWUpdate, RAUC, Mender), A/B partitions, rollback, delta vs full, server infra, device auth.</div>
+        <h3>How OTA intersects with the production chain</h3>
+        <ul>
+          <li>CI produces the OTA payload (<code>.swu</code>, <code>.raucb</code>) as an artifact in the archive — same signing rules</li>
+          <li>OTA server pulls the signed payload from MinIO — it doesn't build its own</li>
+          <li>Device verifies the signature before applying — same release key from factory provisioning</li>
+          <li>Rollout strategy (staged, canary, %) is the OTA platform's responsibility, not CI's</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Notifications &amp; changelog</h2>
+        <h3>Notification process</h3>
+        <ul>
+          <li><strong>Automated:</strong> Jenkins sends email / webhook with version, download link, summary, RELEASE_NOTES.md link</li>
+          <li><strong>Manual (interim):</strong> release manager sends it; Jira records date and channel</li>
+        </ul>
+        <h3>Changelog generation</h3>
+        <ul>
+          <li>RELEASE_NOTES.md auto-generated from Jira "Fix Version" by CI</li>
+          <li>Template: see <a class="xref" data-goto="packaging">Packaging tab</a></li>
+          <li>Edits go through Gerrit review on the release branch before archive is sealed</li>
+        </ul>
+        <h3>Manufacturer receives</h3>
+        <ul>
+          <li>Download link to archive in MinIO</li>
+          <li>RELEASE_NOTES.md (in archive + notification)</li>
+          <li>Verification instructions</li>
+          <li>Contact channel for questions</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="ftr">
+      <strong>Companion documents:</strong> <a href="setup-guide.html">setup-guide.html</a> (installation walkthrough) · <a href="setup.sh">setup.sh</a> + <a href="setup.conf">setup.conf</a> (automated installer)<br>
+      Bookmark this page in your repo. Update it when tools or rules change. Last reviewed: <strong>[DATE]</strong>
+    </footer>
+  </div>
+
+  <script>
+  (function(){
+    // ── Tabs ──
+    var TABS=['rules','specs','workflow','ci','packaging','security','ops'];
+    var tabs=Array.from(document.querySelectorAll('.tab'));
+    var panels=Array.from(document.querySelectorAll('.pnl'));
+    function go(name,hash){
+      if(TABS.indexOf(name)<0)return;
+      tabs.forEach(function(b){var on=b.dataset.tab===name;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+      panels.forEach(function(p){p.classList.toggle('active',p.id==='p-'+name)});
+      if(hash&&history.replaceState)history.replaceState(null,'','#'+name);
+      window.scrollTo({top:0,behavior:'instant'});
+    }
+    tabs.forEach(function(b){
+      b.addEventListener('click',function(){go(b.dataset.tab,true)});
+      b.addEventListener('keydown',function(e){
+        var i=tabs.indexOf(b),n=-1;
+        if(e.key==='ArrowRight')n=(i+1)%tabs.length;
+        if(e.key==='ArrowLeft')n=(i-1+tabs.length)%tabs.length;
+        if(e.key==='Home')n=0;if(e.key==='End')n=tabs.length-1;
+        if(n>=0){e.preventDefault();tabs[n].focus();go(tabs[n].dataset.tab,true)}
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();go(b.dataset.tab,true)}
+      });
+    });
+    document.addEventListener('click',function(e){var x=e.target.closest('[data-goto]');if(x){e.preventDefault();go(x.dataset.goto,true)}});
+    var h=location.hash.replace('#',''),m=h.match(/(?:tab=)?(\w+)/);
+    if(m&&TABS.indexOf(m[1])>=0)go(m[1],false);
+
+    // ── Theme switcher ──
+    var THEMES=['midnight','daylight','solarized','terminal','nord','paper'];
+    var tBtns=Array.from(document.querySelectorAll('.theme-btn'));
+
+    function setTheme(name){
+      if(THEMES.indexOf(name)<0)return;
+      document.documentElement.setAttribute('data-theme',name);
+      tBtns.forEach(function(b){b.classList.toggle('active',b.dataset.t===name)});
+      try{localStorage.setItem('pc-theme',name)}catch(e){}
+    }
+
+    tBtns.forEach(function(b){
+      b.addEventListener('click',function(){setTheme(b.dataset.t)});
+    });
+
+    // Restore saved theme
+    try{
+      var saved=localStorage.getItem('pc-theme');
+      if(saved&&THEMES.indexOf(saved)>=0)setTheme(saved);
+    }catch(e){}
+  })();
+  </script>
+</body>
+</html>
